@@ -1,0 +1,48 @@
+{
+  "approach": "logistic_regression",
+  "as_of": "2018-06-29T23:59:59-03:00",
+  "bundle_dir": "artifacts/worker-run/candidate",
+  "candidate_metrics": {
+    "brier": 0.10890614326859242,
+    "k": 2023,
+    "late": 2545,
+    "n": 20230,
+    "pr_auc": 0.2760037800939831,
+    "precision_at_10": 0.35936727632229365,
+    "prevalence": 0.12580326248146317,
+    "recall_at_10": 0.2856581532416503
+  },
+  "champion_metrics": {
+    "brier": 0.11513866302236797,
+    "k": 2023,
+    "late": 2545,
+    "n": 20230,
+    "pr_auc": 0.12580326248146317,
+    "precision_at_10": 0.12901631240731587,
+    "prevalence": 0.12580326248146317,
+    "recall_at_10": 0.10255402750491159
+  },
+  "champion_version": "baseline",
+  "decision": "accept",
+  "finished_at": "2026-11-11T21:18:09.435391+00:00",
+  "gates": {
+    "brier": true,
+    "pr_auc": true,
+    "recall_at_10": true
+  },
+  "mlflow": null,
+  "mode": "train",
+  "model_sha256": "ed82c881a975fe8edd007887172e18b486e3ce204ed119fa0a93d8b8e7ad9582",
+  "model_version": "logistic_regression-ed82c881a975",
+  "source_commit": "6aed381ef69d35cee878b402a02213f19da8718d",
+  "started_at": "2026-11-11T21:18:03.580537+00:00",
+  "status": "completed",
+  "train_end": "2018-01-31T23:59:59-03:00",
+  "validation": {
+    "cohort_hash": "609f4a5e3576645329fb5b70056e4b6faa446ec6fae20217c2eaaa1314ded566",
+    "late": 2545,
+    "n": 20230,
+    "prevalence": 0.12580326248146317
+  },
+  "validation_end": "2018-04-30T23:59:59-03:00"
+}

@@ -1,0 +1,1 @@
+{"requests": 7500, "target_rps": 50, "seconds": 150, "p95_seconds": 0.017134281000835472, "dispatch_delay_p95_seconds": 0.0010850609996850835, "request_duration_p95_seconds": 0.016368313999919337, "http_status_counts": {"200": 7500}, "transport_errors": {}, "server_or_transport_error_fraction": 0.0, "non_200": 0, "warmup_requests": 5, "passed": true}

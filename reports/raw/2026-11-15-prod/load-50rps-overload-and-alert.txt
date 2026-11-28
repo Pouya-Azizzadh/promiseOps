@@ -1,0 +1,14 @@
+# pipeline #549, job 1692 (load-test-prod, LOAD_RPS=50 LOAD_SECONDS=150 LOAD_WATCH_AFTER=420), started 2026-11-15 ~19:46:30Z
+# Capacity finding: 3 replicas (limit 750m each) saturate below 50 rps; the generator could not finish 7,500 requests
+# before the Job deadline (390 s). The graded target (10 rps) passed separately (job 1664).
+t+   0s .. 31s   hpa 2/2 cpu 2%  ready 2
+t+ 140s          hpa 3/3 cpu 200% ready 3
+t+ 156s .. 233s  hpa 3/3 cpu 200% ready 2   (one pod flapping not-ready under CPU saturation)
+t+ 249s .. 265s  hpa 3/3 cpu 200% ready 3
+t+ 280s .. 374s  hpa 3/3 cpu 200% ready 2
+t+ 389s          job failed (DeadlineExceeded: Job was active longer than specified deadline)
+t+ 451s          hpa 3/3 cpu 141% ready 3 (watch stopped by the script's deadline+60 s guard)
+/predict latency buckets over 5 m right after: le 0.5 = 0, le 1.0 = 19, le 2.0 = 607, +Inf = 811 requests
+Grafana alert "PromiseOps API: p95 latency above 0.5 s" (rule promiseops-p95-latency):
+  Alerting since 2026-11-15T19:49:10Z  ->  Normal at 2026-11-15T19:59:40Z
+Grafana alert "fewer than 2 ready replicas" stayed Normal (app-side promiseops_ready stayed >= 2)

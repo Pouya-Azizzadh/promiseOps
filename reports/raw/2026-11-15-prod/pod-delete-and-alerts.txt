@@ -1,0 +1,18 @@
+# pipeline #549, job 1694 (drill-prod, DRILL=delete-one-pod), 2026-11-15
+before: ready 2/2, pods promiseops-api-5fc97f8d9f-pq8sv promiseops-api-5fc97f8d9f-tpf6w   (HPA back to 2 after the 50 rps overload)
+20:01:36Z deleting promiseops-api-5fc97f8d9f-pq8sv
+t+  5s ready 1/2 pods 3
+t+ 10s ready 1/2 pods 3
+t+ 16s ready 1/2 pods 2
+t+ 21s ready 1/2 pods 2
+t+ 26s ready 1/2 pods 2
+t+ 32s ready 2/2 pods 2
+20:02:08Z recovered
+# Grafana alert annotations (team Grafana, folder PromiseOps), times UTC
+19:17:20 fewer than 2 ready replicas: Normal -> Alerting   (first prod rollout, pods not yet ready)
+19:17:40 fewer than 2 ready replicas: Alerting -> Normal
+19:48:10 p95 latency above 0.5 s: Normal -> Pending        (50 rps overload)
+19:49:10 p95 latency above 0.5 s: Pending -> Alerting
+19:59:40 p95 latency above 0.5 s: Alerting -> Normal
+20:02:00 fewer than 2 ready replicas: Normal -> Alerting   (pod deletion drill)
+20:02:10 fewer than 2 ready replicas: Alerting -> Normal

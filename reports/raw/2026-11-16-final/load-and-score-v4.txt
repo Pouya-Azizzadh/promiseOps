@@ -1,0 +1,7 @@
+# Batch scoring and load test on prod with v4, pipeline #634, 2026-11-16 (UTC)
+# score-prod (job 2042), SCORE_AS_OF 2018-06-29T23:59:59-03:00, 720 h
+cohort 6,091 (hash 6bd47e1d...), scored 6,091, K 610, model v4 (logistic_regression-947c2e936b14)
+top risk 0.387 (order f2c1189d...)
+# load-test-prod (job 2041), 10 rps, 180 s
+1800/1800 200, p95 0.115 s, 0 server/transport errors, passed: true
+HPA 2 -> 3 at t+46 s (CPU 85-130%), back to 2 at t+325 s

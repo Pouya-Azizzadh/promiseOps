@@ -1,0 +1,10 @@
+{
+  "feed": "data/student-company-feed",
+  "as_of": null,
+  "batches": 42,
+  "new": 42,
+  "replayed": 0,
+  "rejected": [],
+  "last_batch_id": "outcomes-20181105",
+  "seconds": 17.6
+}

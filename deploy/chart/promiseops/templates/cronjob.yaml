@@ -1,0 +1,39 @@
+{{- if .Values.scoring.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-scoring
+  labels:
+    {{- include "promiseops.labels" . | nindent 4 }}
+    app.kubernetes.io/component: scoring
+spec:
+  schedule: {{ .Values.scoring.schedule | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: {{ .Values.scoring.startingDeadlineSeconds }}
+  successfulJobsHistoryLimit: {{ .Values.scoring.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.scoring.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ .Values.scoring.backoffLimit }}
+      activeDeadlineSeconds: {{ .Values.scoring.activeDeadlineSeconds }}
+      ttlSecondsAfterFinished: {{ .Values.scoring.ttlSecondsAfterFinished }}
+      template:
+        metadata:
+          labels:
+            {{- include "promiseops.labels" . | nindent 12 }}
+            app.kubernetes.io/component: scoring
+          annotations:
+            promiseops/image-digest: {{ include "promiseops.digest" . | quote }}
+        spec:
+          restartPolicy: Never
+          {{- include "promiseops.podSpecCommon" . | nindent 10 }}
+          containers:
+            - name: scoring
+              {{- include "promiseops.containerCommon" (dict "root" .) | nindent 14 }}
+              command:
+                {{- toYaml .Values.scoring.command | nindent 16 }}
+              resources:
+                {{- toYaml .Values.scoring.resources | nindent 16 }}
+          volumes:
+            {{- include "promiseops.tmpVolume" . | nindent 12 }}
+{{- end }}

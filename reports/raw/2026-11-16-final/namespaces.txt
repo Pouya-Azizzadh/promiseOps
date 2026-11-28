@@ -1,0 +1,10 @@
+# Namespace and platform check on the final release, pipeline #634, 2026-11-16 (UTC)
+# inspect-own-namespaces (job 2034) and probe-platform (job 2035)
+staging 1/1, prod 2/2 on the new ReplicaSet, g01-jobs 6 train Jobs Complete
+CI RBAC: CRUD on pods/jobs/cronjobs/deployments/hpa/services/secrets/configmaps, events read
+ingresses, serviceaccounts, namespaces forbidden
+# Airflow promiseops_platform_check, run manual__2026-11-16T19:21:52
+database: SELECT 1 ok, orders 96,393
+gateway_feed: /feed 200
+mlflow_health: /health 200
+build_info: pipeline 634, commit a4e8574b

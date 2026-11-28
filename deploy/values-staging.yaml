@@ -1,0 +1,6 @@
+api:
+  replicas: 1
+hpa:
+  enabled: false
+imagePullSecret: registry-pull
+runtimeConfigSecret: runtime-config # MLFLOW_TRACKING_URI, PROMISEOPS_API_KEY, PROMISEOPS_DATABASE_URL

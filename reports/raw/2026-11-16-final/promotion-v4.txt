@@ -1,0 +1,26 @@
+# Model v4 promotion to staging and prod, 2026-11-16 (UTC)
+# MR !47, merge a4e8574b, main pipeline #634 (MR pipeline #633 green; merged by qbc13-g01-04)
+MLflow registered model promiseops-late-delivery version 5, run 1d02becd79cf49198c2bfb1bb459f23d
+model_version logistic_regression-947c2e936b14
+model.joblib SHA256 947c2e936b14a34de351d30b5d695f33000cc5b803f0de2d5a974fce3b1fcb78
+release.json SHA256 64137a2c..., source_commit 053921b
+Versions 4 and 5 hold the same bundle (duplicate daily monitoring, fixed by !48).
+# Gate: candidate vs champion logistic_regression-4b116c9b7af7 on validation cohort 609f4a5e... (n 20,230, 12.58% late)
+recall@10 0.2857 / 0.2857, PR-AUC 0.2760 / 0.2760, Brier 0.1089 / 0.1089 -> accept (not worse)
+Equal quality, newer lineage (retrained by monitoring).
+# Local checks before the push
+pytest 491 passed / 3 skipped / 1 xfailed with PostgreSQL; 343 without
+helm v3.19.0 lint + check_chart
+local API on the bundle: live_api passed, /predict and /metrics report v4
+promiseops score as_of 2018-06-29 720 h -> 6,091 scored / K 610
+# #634 deploy-staging (job 2084)
+g01-staging/promiseops-api ready on sha256:6e6c2c135882cca57832df168c31b528ddf3da698dfde269948b7f1208b18d69
+# #634 staging-smoke (job 2085)
+Live API contract passed.
+# #634 deploy-prod (job 2039)
+promoting sha256:6e6c2c13... validated in g01-staging at a4e8574bd188
+g01-prod/promiseops-api ready on sha256:6e6c2c13...
+# #634 prod-smoke (job 2040)
+passed
+# Prometheus (via the Grafana datasource), both prod pods
+up=1, promiseops_ready=1, promiseops_model_info{model_version="logistic_regression-947c2e936b14"}

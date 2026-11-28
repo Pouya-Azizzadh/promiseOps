@@ -1,0 +1,44 @@
+Public hosts: diagnosis and fix (excerpts; no credentials)
+
+1. Symptom (2026-11-16/17): https://g01-staging.mlops.qbootcamp.ir and https://g01-prod.mlops.qbootcamp.ir answer
+   Traefik "404 page not found" on every path; every other group's staging/prod host too. Both hosts have their own
+   Let's Encrypt certificate (notBefore 2026-11-02 17:13Z, same minute as g01-grafana), so the routes exist.
+
+2. probe-platform (pipeline #646, job 2129):
+   server version: v1.35.9+k3s1
+   -- api-resources traefik.io: ingressroutes.traefik.io ingressroutetcps.traefik.io ... middlewares.traefik.io ...
+   -- g01-staging can-i get ingresses.networking.k8s.io: no      (same for create, and for ingressroutes.traefik.io)
+
+3. route-probe narrow mode in g01-staging (pipeline #655, job 2200):
+   baseline: 404 in 0.2s '404 page not found'
+   name promiseops: ["502 in 0.0s 'Bad Gateway'", "502 in 0.0s 'Bad Gateway'"]
+   name api / app / web / http / backend / service / server: 404
+   name promiseops port 80 / 443 / 3000 / 5000 / 8000 / 8443 / 9000: 404
+   name promiseops port 8080: 502 in 0.0s 'Bad Gateway'
+   Outside watcher: 503 (Service without endpoints yet) then 502 while the alias existed; back to 404 after cleanup.
+
+4. MR !55 (merge 9304a93f): Service promiseops:8080 in the chart. Pipeline #659 deployed staging 22:08Z and prod 22:11Z
+   on 2026-11-17: both hosts then answer an instant 502 Bad Gateway (route found, pods not reachable).
+
+5. Mentor (2026-11-18): Traefik ingress on 8080 is open only for pods labelled promiseops.io/http: "true"; the Ingress
+   backend is Service/promiseops:8080 in the same namespace; the app must listen on 0.0.0.0:8080.
+
+6. MR !56 (merge ff2c0548): label on the API pods. Pipeline #783 deploy-staging failed:
+   secrets "sh.helm.release.v1.promiseops.v19" is forbidden: exceeded quota: budget, used: count/secrets=20,
+   limited: count/secrets=20
+   MR !57 (merge ef39d20d): keep 10 Helm revisions and prune the oldest release Secrets before each upgrade.
+
+7. Pipeline #788:
+   deploy-staging: pruned 10 old Helm revisions in g01-staging; 8 kept
+                   g01-staging/promiseops-api ready on sha256:dd99234736aa3449f100b134a879833dc1dffba6c403d5afd73f65405411c377
+   staging-smoke:  Live API contract passed.
+   deploy-prod (job 2703): promoting sha256:dd992347... validated in g01-staging at ef39d20dcf33
+                   pruned 5 old Helm revisions in g01-prod; 8 kept
+                   g01-prod/promiseops-api ready on sha256:dd992347...
+   prod-smoke (job 2704): Live API contract passed.
+
+8. From outside the cluster (2026-11-18):
+   staging /healthz 200 {"status":"ok"}   /readyz 200 {"status":"ready"}   /metrics 401 {"detail":"unauthorized"}
+   staging POST /predict without key -> 401; with a wrong key -> 401
+   prod    /healthz 200 {"status":"ok"}   /readyz 200 {"status":"ready"}   /metrics 401 {"detail":"unauthorized"}
+   Prometheus g01-production: both prod pods up=1, promiseops_ready=1, model_version=logistic_regression-947c2e936b14

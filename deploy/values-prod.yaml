@@ -1,0 +1,9 @@
+hpa:
+  enabled: true
+scoring:
+  enabled: true # daily 03:00 batch scoring; staging stays off
+  # The feed is 2017-2018, so the wall clock finds no orders: score the newest orders batch released (the
+  # data clock) over 14 days, the orders batch cadence.
+  command: ["promiseops", "score", "--as-of", "data", "--window-hours", "336"]
+imagePullSecret: registry-pull
+runtimeConfigSecret: runtime-config # MLFLOW_TRACKING_URI, PROMISEOPS_API_KEY, PROMISEOPS_DATABASE_URL

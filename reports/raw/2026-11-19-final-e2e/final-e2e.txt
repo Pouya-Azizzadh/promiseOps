@@ -1,0 +1,47 @@
+Final end-to-end run on the final main commit (excerpts; no credentials)
+
+Pipeline #802, commit 4f5cff49 (after the cleanup MRs !59, !60, !61). Older pipelines #799 and #800 were auto-cancelled.
+contracts, lint, chart-lint, build-own-image, build-worker-image, airflow-sync, deploy-dry-run: success
+
+deploy-staging (2801):  pruned 1 old Helm revisions in g01-staging; 8 kept
+                        g01-staging/promiseops-api ready on sha256:43ec54a846b3756b629616da482c5d6456e0fae7b87718fa73cbe61eb31addb2
+staging-smoke (2802):   internal contract passed; smoke: public host not reachable from the namespace: ConnectError
+                        (pod egress to the public address is blocked; the public path is checked from outside below)
+deploy-prod (2803):     promoting sha256:43ec54a8... validated in g01-staging at 4f5cff493352
+                        pruned 1 old Helm revisions in g01-prod; 8 kept
+                        g01-prod/promiseops-api ready on sha256:43ec54a8...
+prod-smoke (2804):      internal contract passed; public host not reachable from the namespace: ConnectError
+
+inspect-own-namespaces (2798):
+  g01-staging  deployment promiseops-api 1/1 on app@sha256:43ec54a8...; services promiseops (8080), promiseops-api (80);
+               no recent warning events; Helm history revisions 13-21 (9 kept)
+  g01-prod     deployment promiseops-api 2/2 on app@sha256:43ec54a8...; HPA min 2 max 3, cpu 6%/70%;
+               cronjob promiseops-scoring "0 3 * * *" on the same image; last scheduled run job promiseops-scoring-29916180
+               Complete 1/1 (33 s), the first nightly run after the data-clock change;
+               services promiseops (8080), promiseops-api (80), promiseops-metrics (staff, headless 8080);
+               Helm history revisions 9-16 (8 kept) incl. 8 failed / 9 "Rollback to 7" from the failed-rollout drill
+  g01-jobs     8 Kueue training Jobs Complete (44-108 s), none running
+
+score-prod (2806), SCORE_AS_OF 2018-06-29T23:59:59-03:00, 720 h:
+  cohort 6,091 (hash 6bd47e1d...), scored 6,091, K 610, model logistic_regression-947c2e936b14 (identical to job 2042)
+drill-prod run-cronjob (2807): as_of 2018-09-10T00:00:00Z, window 336 h, 15 rows, rank 1 order 427fb603... risk 0.2600
+drill-prod version-replay (2876): request e2e-replay-20261119, order 35a972d7..., body model_version
+  logistic_regression-947c2e936b14, risk_probability 0.04538003836654993
+drill-prod version-replay (2878) with REPLAY_EXPECT = that body inline:
+  replay passed: identical to the inline JSON (model_version logistic_regression-947c2e936b14)
+  (job 2877 showed that the CI default REPLAY_REQUEST_ID=drill-replay-1 overrode the expected request id; fixed in
+  this MR: the default is now empty)
+load-test-prod (2805), 10 rps x 180 s on sha256:43ec54a8...:
+  {"requests": 1800, "p95_seconds": 0.118, "http_status_counts": {"200": 1800}, "server_or_transport_error_fraction": 0.0,
+   "passed": true}
+  HPA: t+62s 2/3 cpu 117%; 3/3 during the run; t+341s 3/2; t+402s 2/2 cpu 2%
+
+From outside the cluster (2026-11-18T22:26Z):
+  g01-staging /healthz 200, /readyz 200, /metrics 401, POST /predict without key 401, with a wrong key 401
+  g01-prod    /healthz 200, /readyz 200, /metrics 401, POST /predict without key 401, with a wrong key 401
+Prometheus (via Grafana): both prod pods up=1, promiseops_ready=1, model_version=logistic_regression-947c2e936b14;
+  alert rules "fewer than 2 ready replicas in production" and "p95 latency above 0.5 s": health ok, inactive
+Airflow promiseops_platform_check run e2e_final_20261119: database SELECT 1 ok, orders 96,393; gateway /feed 200;
+  MLflow /health 200; build_info pipeline 802, source_commit 4f5cff49, training_code_sha256 102ffdd4... (unchanged)
+GitLab: main protected (push: Maintainers, merge: Developers + Maintainers, force push off);
+  merge only when the pipeline succeeds

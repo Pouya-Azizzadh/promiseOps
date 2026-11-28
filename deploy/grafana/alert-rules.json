@@ -1,0 +1,171 @@
+{
+  "interval_seconds": 10,
+  "rules": [
+    {
+      "uid": "promiseops-ready-below-2",
+      "title": "PromiseOps API: fewer than 2 ready replicas in production",
+      "ruleGroup": "promiseops-api",
+      "folderUID": "promiseops",
+      "orgID": 1,
+      "condition": "C",
+      "for": "0s",
+      "noDataState": "NoData",
+      "execErrState": "Error",
+      "labels": {
+        "team": "g01",
+        "service": "promiseops-api"
+      },
+      "annotations": {
+        "summary": "Fewer than 2 PromiseOps API replicas report ready (/readyz); see runbook section 11.1 / 11.2",
+        "runbook_url": "reports/runbook.md section 11"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "PBAB629F371D08AFE",
+          "model": {
+            "refId": "A",
+            "expr": "sum(promiseops_ready{job=\"g01-production\"})",
+            "instant": true,
+            "datasource": {
+              "type": "prometheus",
+              "uid": "PBAB629F371D08AFE"
+            }
+          }
+        },
+        {
+          "refId": "B",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "B",
+            "type": "reduce",
+            "expression": "A",
+            "reducer": "last",
+            "datasource": {
+              "type": "__expr__",
+              "uid": "__expr__"
+            }
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "B",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "lt",
+                  "params": [
+                    2
+                  ]
+                }
+              }
+            ],
+            "datasource": {
+              "type": "__expr__",
+              "uid": "__expr__"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "uid": "promiseops-p95-latency",
+      "title": "PromiseOps API: p95 latency above 0.5 s",
+      "ruleGroup": "promiseops-api",
+      "folderUID": "promiseops",
+      "orgID": 1,
+      "condition": "C",
+      "for": "1m",
+      "noDataState": "NoData",
+      "execErrState": "Error",
+      "labels": {
+        "team": "g01",
+        "service": "promiseops-api"
+      },
+      "annotations": {
+        "summary": "POST /predict p95 latency is above the 500 ms SLO",
+        "runbook_url": "reports/runbook.md section 11"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "PBAB629F371D08AFE",
+          "model": {
+            "refId": "A",
+            "expr": "histogram_quantile(0.95, sum by (le) (rate(promiseops_request_duration_seconds_bucket{job=\"g01-production\",route=\"/predict\"}[5m])))",
+            "instant": true,
+            "datasource": {
+              "type": "prometheus",
+              "uid": "PBAB629F371D08AFE"
+            }
+          }
+        },
+        {
+          "refId": "B",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "B",
+            "type": "reduce",
+            "expression": "A",
+            "reducer": "last",
+            "datasource": {
+              "type": "__expr__",
+              "uid": "__expr__"
+            }
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "B",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0.5
+                  ]
+                }
+              }
+            ],
+            "datasource": {
+              "type": "__expr__",
+              "uid": "__expr__"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

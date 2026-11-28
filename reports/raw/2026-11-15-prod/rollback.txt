@@ -1,0 +1,22 @@
+# Rollback drill on prod, 2026-11-15
+# rev 1-2: sha256:3011993ab9c0cb6f61fc1c77520d4743b88133c32ea9bda5f26c4e99b1a7c910 (#543, #549; identical builds)
+# rev 3:   sha256:83fc899239c6c5358a1c61739cae625148465e55eaeac841763d295acfe6d65a (#553, image labelled with commit 053921b, MR !43)
+# prod-smoke on rev 3 (#553): passed
+# rollback-prod (#553, job 1718, ROLLBACK_DIGEST=sha256:3011993a..., started 20:21:34Z)
++ helm history promiseops -n g01-prod -o json
++ helm get values promiseops -n g01-prod --revision 3 -o json
++ helm get values promiseops -n g01-prod --revision 2 -o json
++ helm get values promiseops -n g01-prod --revision 1 -o json
++ helm upgrade --install promiseops deploy/chart/promiseops -n g01-prod -f deploy/values-prod.yaml --set image.digest=sha256:3011993ab9c0cb6f61fc1c77520d4743b88133c32ea9bda5f26c4e99b1a7c910 --set-string sourceCommit=053921b64f21e06bccbdfda7c2dbd3253067ed27 --atomic --wait --timeout 5m --history-max 20
++ kubectl rollout status deployment/promiseops-api -n g01-prod --timeout=180s
+deployment "promiseops-api" successfully rolled out
+g01-prod/promiseops-api ready on sha256:3011993ab9c0cb6f61fc1c77520d4743b88133c32ea9bda5f26c4e99b1a7c910
+# Found: the release recorded the pipeline's commit (053921b), not the restored image's (6121bc4); fixed in ci/deploy.py
+# (rollback now records the commit stored with that digest in the Helm history).
+# Forward: playing rollback-prod from the older pipeline #549 was refused by GitLab (403: an older pipeline cannot
+# deploy to an environment a newer pipeline already deployed). Forward went through a new main pipeline (#556).
+# Forward (new main pipeline #556 on the same commit 053921b; the rebuild gave the same digest):
+g01-staging/promiseops-api ready on sha256:83fc899239c6c5358a1c61739cae625148465e55eaeac841763d295acfe6d65a
+promoting sha256:83fc899239c6c5358a1c61739cae625148465e55eaeac841763d295acfe6d65a validated in g01-staging at 053921b64f21
+g01-prod/promiseops-api ready on sha256:83fc899239c6c5358a1c61739cae625148465e55eaeac841763d295acfe6d65a
+prod-smoke (job 1735): passed

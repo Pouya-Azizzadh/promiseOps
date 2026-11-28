@@ -1,0 +1,23 @@
+# pipeline #543 (main 6121bc4), job 1662 deploy-prod (played 2026-11-15 ~19:15Z by qbc13-g01-04), job 1663 prod-smoke
++ helm get values promiseops -n g01-staging -o json
++ kubectl rollout status deployment/promiseops-api -n g01-staging --timeout=180s
+deployment "promiseops-api" successfully rolled out
+g01-staging/promiseops-api ready on sha256:3011993ab9c0cb6f61fc1c77520d4743b88133c32ea9bda5f26c4e99b1a7c910
+promoting sha256:3011993ab9c0cb6f61fc1c77520d4743b88133c32ea9bda5f26c4e99b1a7c910 validated in g01-staging at 6121bc476ab2
++ helm upgrade --install promiseops deploy/chart/promiseops -n g01-prod -f deploy/values-prod.yaml --set image.digest=sha256:3011993ab9c0cb6f61fc1c77520d4743b88133c32ea9bda5f26c4e99b1a7c910 --set-string sourceCommit=6121bc476ab21e9164ac67af40e2e77a0ab26c9a --atomic --wait --timeout 5m --history-max 20
++ kubectl rollout status deployment/promiseops-api -n g01-prod --timeout=180s
+deployment "promiseops-api" successfully rolled out
+g01-prod/promiseops-api ready on sha256:3011993ab9c0cb6f61fc1c77520d4743b88133c32ea9bda5f26c4e99b1a7c910
+--- prod-smoke (job 1663)
+smoke job g01-prod/promiseops-smoke-543 on registry.mlops.qbootcamp.ir/qbc13/g01/promiseops/app@sha256:3011993ab9c0cb6f61fc1c77520d4743b88133c32ea9bda5f26c4e99b1a7c910
+smoke log: Live API contract passed.
+smoke passed
+--- Prometheus (Grafana datasource query, right after the deploy)
+up{job="g01-production"}: 10.42.0.189:8080 = 1, 10.42.0.190:8080 = 1
+promiseops_ready{job="g01-production"}: both 1
+--- Monitoring with labels (Airflow promiseops_monitoring manual__2026-11-15T19:27:54, as_of 2018-08-20T23:59:59-03:00)
+retrain_recommended: True
+reason: persistent drift: 1 feature(s) at or above 0.2 in both 7-day windows (promise_days); 1913 and 1819 unique orders in the windows; 6082 unique mature orders, 64 late
+reason: average precision 0.0787 is 0.1973 below the validation reference 0.2760 (limit 0.05; 6082 unique mature orders, 64 late, K=609)
+retrained; training run id: b3bb861aa1044395a87e55d4d669c181 (monitor run 03d4ab78574c4186b967580652b6887b)
+candidate logistic_regression-947c2e936b14 vs champion logistic_regression-4b116c9b7af7 on the same cohort: recall@10 0.2857 / 0.2857, PR-AUC 0.2768 / 0.2768, Brier 0.1093 / 0.1093 -> accept (gates allow equal), registered v4, no alias, not promoted

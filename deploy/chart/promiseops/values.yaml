@@ -1,0 +1,69 @@
+# Defaults are staging-safe. Environment overrides live in deploy/values-*.yaml.
+
+image:
+  repository: registry.mlops.qbootcamp.ir/qbc13/g01/promiseops/app
+  # REQUIRED: sha256:<64 hex>. Set by CI (--set image.digest=...). No tags are used.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+# Names of objects provided by staff. Empty means "not set, render nothing". Only serviceAccount is still open.
+serviceAccount:
+  name: ""          # runtime service account
+imagePullSecret: "" # registry-pull secret name
+runtimeConfigSecret: "" # secret exposed whole via envFrom (e.g. PROMISEOPS_DATABASE_URL, PROMISEOPS_API_KEY)
+# Optional explicit single-key mappings, rendered only when name is set.
+apiKeySecret:       # -> PROMISEOPS_API_KEY; must equal the key Prometheus sends as X-API-Key
+  name: ""
+  key: ""
+databaseUrlSecret:  # -> PROMISEOPS_DATABASE_URL
+  name: ""
+  key: ""
+
+# Source commit of the deployed image, set by ci/deploy.py; read back when staging is promoted to prod.
+sourceCommit: ""
+
+# Company clock override (ISO timestamp with offset). Empty: wall clock.
+asOf: ""
+
+api:
+  replicas: 1
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {cpu: 750m, memory: 768Mi}
+  terminationGracePeriodSeconds: 45
+  preStopSleepSeconds: 10
+  tmpSizeLimit: 256Mi
+  # Extra environment for the API container only (not the scoring CronJob), appended after the fixed entries; an entry
+  # replaces a fixed one of the same name. Used by the failure drills in ci/drill.py, e.g.
+  #   --set-json 'api.extraEnv=[{"name":"MLFLOW_TRACKING_URI","value":"http://127.0.0.1:9"}]'
+  extraEnv: []   # list of {name, value}; values are plain strings, secrets stay in runtime-config
+
+service:
+  port: 80
+
+# Backend of the staff ingress for gNN-staging/gNN-prod.mlops.qbootcamp.ir: Service "promiseops", port 8080.
+ingressService:
+  enabled: true
+  name: promiseops
+  port: 8080
+
+hpa:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 3
+  cpuTargetUtilization: 70
+  scaleDownStabilizationSeconds: 120
+
+scoring:
+  enabled: false # on in prod only
+  schedule: "0 3 * * *"
+  command: ["promiseops", "score"]
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  backoffLimit: 1
+  activeDeadlineSeconds: 1800
+  ttlSecondsAfterFinished: 86400
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {cpu: 750m, memory: 768Mi}

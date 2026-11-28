@@ -1,0 +1,2 @@
+Release {{ .Release.Name }} deploys image digest {{ include "promiseops.digest" . }}.
+Roll back by digest: CI job rollback-prod with ROLLBACK_DIGEST, or python ci/deploy.py --env <env> --rollback <digest>

@@ -1,0 +1,19 @@
+# Airflow drills: DAG failure, retry, idempotent monitoring (2026-11-12 and 2026-11-16)
+# promiseops_training run drill_bad_cutoffs_20261116 (conf train_end 2018-05-31 > validation_end 2018-04-30, force)
+needs_training: success
+prepare_training_request: failed on try 1 with AirflowFailException
+  Invalid cutoff order: expected train_end < validation_end <= as_of
+  max_tries 0, no retry by design
+submit, wait and report tasks: upstream_failed; nothing sent to the gateway
+submit_training_job has retries=2, retry_delay 2 min (a 4xx except 429 fails without retry)
+# Real retry in history: promiseops_e2e_test run manual__2026-11-12T12:44:12
+wait_for_mlflow_run try 1: failed, HTTPError 404 (experiment not yet created)
+wait_for_mlflow_run try 2: success (matching runs: 1)
+# promiseops_monitoring run drill_monitor_first_20261116 (as_of 2018-08-20)
+needs_monitoring: no monitor run ...; monitoring
+summary: persistent drift in promise_days (1,913 / 1,819 orders), AP 0.0787 vs reference 0.2760
+  (6,082 mature orders, 64 late, K 609) -> retrained
+monitor run d6876796..., training run d6489b63..., model_version v4
+# promiseops_monitoring run drill_monitor_repeat_20261116 (same conf)
+needs_monitoring: monitor run d6876796... (FINISHED) already covers as_of 2018-08-20 ...; skipping
+submit, wait and summarize: skipped

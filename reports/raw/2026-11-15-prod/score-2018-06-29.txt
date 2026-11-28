@@ -1,0 +1,11 @@
+# pipeline #549, job 1693 (score-prod, SCORE_AS_OF=2018-06-29T23:59:59-03:00, SCORE_WINDOW_HOURS=720); full list = job artifact score-result.json
+score job g01-prod/promiseops-score-549 on registry.mlops.qbootcamp.ir/qbc13/g01/promiseops/app@sha256:3011993ab9c0cb6f61fc1c77520d4743b88133c32ea9bda5f26c4e99b1a7c910
+score result: {"schema_version": "1.0", "as_of": "2018-06-30T02:59:59+00:00", "window_start": "2018-05-31T02:59:59+00:00", "cohort": {"rule": "orders released in the last 720 h: approved_at > as_of - 720 h and approved_at <= as_of (newly released orders only; older orders are not counted again)", "size": 6091, "hash": "6bd47e1d9f01bbac56e4b12a47906442672d2ecffc356b21a64cfcbc96ada395"}, "model_version": "logistic_regression-4b116c9b7af7", "scored": 6091, "k": 610}
+score top: {"rank": 1, "order_id": "f2c1189d5573ecb3a877c91242289b4f", "risk_probability": 0.3868735672662845}
+score top: {"rank": 2, "order_id": "ae3ecd7aadd6785fc80415c76a3ee139", "risk_probability": 0.3361716688060341}
+score top: {"rank": 3, "order_id": "fa4ee681ec32520f00735c89736b5d41", "risk_probability": 0.32536516215183847}
+score top: {"rank": 4, "order_id": "22473977c12e562a85b3713c75e36120", "risk_probability": 0.3090166095081045}
+score top: {"rank": 5, "order_id": "37b6a6302848e0ce3dfefef7716a70b7", "risk_probability": 0.29897803140661466}
+score full list: score-result.json (610 rows)
+score passed
+# The first run (pipeline #543, job 1665) used the same as_of; its rows were already stored, so this re-run inserted none (idempotent request ids).

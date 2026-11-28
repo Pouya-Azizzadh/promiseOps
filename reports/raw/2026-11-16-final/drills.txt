@@ -1,0 +1,41 @@
+# Production drills after MR !48 (merge 12eea4eb) and MR !49 (merge b73a18e9), pipeline #641, 2026-11-16 (UTC)
+# deploy-prod (job 2086), Helm revision 7
+promoting sha256:5c220c2795fc73f3f02817d1d14b57472bc0c0ec5673d654facd2808b6ac876a validated in g01-staging at b73a18e930c4
+prod ready; prod-smoke (job 2087) passed
+# drill-prod run-cronjob (job 2090)
+Job from cronjob/promiseops-scoring: as_of 2018-09-10T00:00:00Z (newest orders batch), window from 2018-08-27, 336 h
+top list 15 rows (K = 15), rank 1 order 427fb603... risk 0.260
+run-cronjob passed
+(before !48 the daily run 29913300 scored 0 orders on the wall clock)
+# drill-prod version-replay (job 2092), model v4
+request_id drill-replay-v4-20261116, order 35a972d7...
+body {"model_version": "logistic_regression-947c2e936b14", "risk_probability": 0.04538003836654993, ...}
+# drill-prod failed-rollout (job 2093)
+before: rev 7, digest 5c220c27..., ready 2/2
+19:59:56Z upgrade with PROMISEOPS_RELEASE_DIR=/nonexistent, --atomic --timeout 120s; ready 2/2 throughout
+t+124s helm: UPGRADE FAILED: release promiseops failed, and has been rolled back due to atomic being set: context deadline exceeded
+history: rev 8 failed, rev 9 "Rollback to 7"
+after: rev 9, same digest, ready 2/2, env restored
+20:02:01Z automatic recovery confirmed
+# drill-prod mlflow-down (job 2094)
+before: rev 9
+20:03:16Z upgrade with MLFLOW_TRACKING_URI=http://127.0.0.1:9 (unreachable); ready 2/2 after 67 s
+in-cluster contract smoke: Live API contract passed.
+contract smoke passed with MLflow unreachable: /readyz 200, /predict 200 and idempotent
+20:05:12Z helm rollback to rev 9 -> rev 11, same digest, ready 2/2, MLFLOW_TRACKING_URI back to runtime-config
+# rollback-prod (job 2091), ROLLBACK_DIGEST=sha256:3011993ab9c0cb6f61fc1c77520d4743b88133c32ea9bda5f26c4e99b1a7c910 (v3, first healthy version)
+ready on sha256:3011993a...
+post-rollback smoke: Live API contract passed.
+Prometheus promiseops_model_info on both new pods: logistic_regression-4b116c9b7af7 (v3)
+# drill-prod version-replay (job 2095) while v3 serves
+same request_id and order -> body byte-identical to job 2092
+model_version still logistic_regression-947c2e936b14, risk_probability 0.04538003836654993 (stored response, not re-scored)
+# roll forward: rollback-prod (job 2096), ROLLBACK_DIGEST=sha256:5c220c27... (pipeline #641 is the newest deploying one)
+ready on sha256:5c220c27...; smoke passed
+Prometheus: both pods v4, up; alerts "fewer than 2 ready replicas" and "p95 latency above 0.5 s" inactive
+# Known caveat
+A rollback to an image older than !48 renders the current chart with the CronJob command --as-of data, which the old
+image does not know. If prod stays rolled back over 03:00 the CronJob fails. Roll forward or redeploy the matching commit.
+# Known limitation
+REPLAY_EXPECT takes a file path; the cross-version comparison was done by comparing the two job outputs (2092 vs 2095).
+Follow-up: accept inline JSON.

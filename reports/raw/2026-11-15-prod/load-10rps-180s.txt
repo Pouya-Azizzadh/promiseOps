@@ -1,0 +1,23 @@
+# pipeline #543, job 1664 (load-test-prod, LOAD_RPS=10 LOAD_SECONDS=180 LOAD_WATCH_AFTER=60), 2026-11-15 ~19:19Z
+load job g01-prod/promiseops-load-543 on registry.mlops.qbootcamp.ir/qbc13/g01/promiseops/app@sha256:3011993ab9c0cb6f61fc1c77520d4743b88133c32ea9bda5f26c4e99b1a7c910
+t+   0s job running   hpa 2/2 cpu 2% ready 2
+t+  15s job running   hpa 2/2 cpu 2% ready 2
+t+  31s job running   hpa 2/2 cpu 3% ready 2
+t+  46s job running   hpa 2/2 cpu 44% ready 2
+t+  62s job running   hpa 2/3 cpu 127% ready 2
+t+  77s job running   hpa 3/3 cpu 125% ready 2
+t+  93s job running   hpa 3/3 cpu 132% ready 3
+t+ 109s job running   hpa 3/3 cpu 127% ready 3
+t+ 124s job running   hpa 3/3 cpu 86% ready 3
+t+ 140s job running   hpa 3/3 cpu 84% ready 3
+t+ 155s job running   hpa 3/3 cpu 84% ready 3
+t+ 171s job running   hpa 3/3 cpu 85% ready 3
+t+ 187s job running   hpa 3/3 cpu 83% ready 3
+t+ 202s job succeeded hpa 3/3 cpu 86% ready 3
+t+ 218s job succeeded hpa 3/3 cpu 74% ready 3
+t+ 233s job succeeded hpa 3/3 cpu 2% ready 3
+t+ 249s job succeeded hpa 3/3 cpu 2% ready 3
+t+ 264s job succeeded hpa 3/3 cpu 2% ready 3
+load result: load: 500 released order ids
+load result: {"requests": 1800, "target_rps": 10, "seconds": 180, "p95_seconds": 0.12340749800205231, "dispatch_delay_p95_seconds": 0.002129014115780592, "request_duration_p95_seconds": 0.12302695098333061, "http_status_counts": {"200": 1800}, "transport_errors": {}, "server_or_transport_error_fraction": 0.0, "non_200": 0, "warmup_requests": 5, "passed": true}
+load passed
